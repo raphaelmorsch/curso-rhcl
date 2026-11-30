@@ -10,15 +10,15 @@ spec:
     name: customers
   rules:
     authentication:
-      api-key-users:
+      api-key:
         apiKey:
-          allNamespaces: true
+          allNamespaces: false
           selector:
             matchLabels:
               kuadrant.io/apikey: "true"
-              devportal.kuadrant.io/apiproduct-namespace: openbank-core
               devportal.kuadrant.io/enforcement: "true"
-              devportal.kuadrant.io/apiproduct: openbank-customers-api-9175
+              devportal.kuadrant.io/apiproduct-namespace: openbank-core
+              devportal.kuadrant.io/apiproduct: openbank-customers
         credentials:
           authorizationHeader:
-            prefix: APIKEY
+            prefix: Bearer
