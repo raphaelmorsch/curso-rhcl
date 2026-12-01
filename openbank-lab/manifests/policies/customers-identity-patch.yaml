@@ -1,0 +1,13 @@
+spec:
+  rules:
+    response:
+      success:
+        filters:
+          identity:
+            json:
+              properties:
+                subscription_id:
+                  expression: |
+                    auth.identity.metadata.labels["devportal.kuadrant.io/apikey-namespace"]
+                    + "/" +
+                    auth.identity.metadata.labels["devportal.kuadrant.io/apikey"]

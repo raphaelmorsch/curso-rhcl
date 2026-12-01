@@ -1,0 +1,39 @@
+{
+  "apiVersion": "kuadrant.io/v1",
+  "kind": "AuthPolicy",
+  "metadata": {
+    "name": "customers-auth",
+    "namespace": "openbank-core"
+  },
+  "spec": {
+    "rules": {
+      "authentication": {
+        "api-key": {
+          "apiKey": {
+            "allNamespaces": false,
+            "selector": {
+              "matchLabels": {
+                "devportal.kuadrant.io/apiproduct": "openbank-customers-api-9175",
+                "devportal.kuadrant.io/apiproduct-namespace": "openbank-core",
+                "devportal.kuadrant.io/enforcement": "true",
+                "kuadrant.io/apikey": "true"
+              }
+            }
+          },
+          "credentials": {
+            "authorizationHeader": {
+              "prefix": "Bearer"
+            }
+          },
+          "metrics": false,
+          "priority": 0
+        }
+      }
+    },
+    "targetRef": {
+      "group": "gateway.networking.k8s.io",
+      "kind": "HTTPRoute",
+      "name": "customers"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "apiVersion": "kuadrant.io/v1",
+  "kind": "RateLimitPolicy",
+  "metadata": {
+    "name": "customers-plans",
+    "namespace": "openbank-core"
+  },
+  "spec": {
+    "limits": {
+      "bronze": {
+        "rates": [
+          {
+            "limit": 5,
+            "window": "1m"
+          }
+        ],
+        "when": [
+          {
+            "predicate": "auth.kuadrant.plan == \"bronze\""
+          }
+        ]
+      },
+      "gold": {
+        "rates": [
+          {
+            "limit": 100,
+            "window": "1m"
+          }
+        ],
+        "when": [
+          {
+            "predicate": "auth.kuadrant.plan == \"gold\""
+          }
+        ]
+      },
+      "silver": {
+        "rates": [
+          {
+            "limit": 20,
+            "window": "1m"
+          }
+        ],
+        "when": [
+          {
+            "predicate": "auth.kuadrant.plan == \"silver\""
+          }
+        ]
+      }
+    },
+    "targetRef": {
+      "group": "gateway.networking.k8s.io",
+      "kind": "HTTPRoute",
+      "name": "customers"
+    }
+  }
+}

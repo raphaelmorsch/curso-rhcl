@@ -1,0 +1,45 @@
+apiVersion: kuadrant.io/v1
+kind: RateLimitPolicy
+metadata:
+  name: openbank-subscription-limits
+  namespace: openbank-gateway
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: openbank-gateway
+    sectionName: http
+
+  overrides:
+    strategy: merge
+
+    limits:
+      bronze:
+        rates:
+          - limit: 5
+            window: 1m
+        when:
+          - predicate: |
+              auth.kuadrant.plan == "bronze"
+        counters:
+          - expression: auth.identity.subscription_id
+
+      silver:
+        rates:
+          - limit: 20
+            window: 1m
+        when:
+          - predicate: |
+              auth.kuadrant.plan == "silver"
+        counters:
+          - expression: auth.identity.subscription_id
+
+      gold:
+        rates:
+          - limit: 100
+            window: 1m
+        when:
+          - predicate: |
+              auth.kuadrant.plan == "gold"
+        counters:
+          - expression: auth.identity.subscription_id

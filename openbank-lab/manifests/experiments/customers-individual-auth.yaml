@@ -1,0 +1,42 @@
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: customers-individual-auth
+  namespace: openbank-core
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: customers-individual
+
+  rules:
+    authentication:
+      api-key:
+        apiKey:
+          allNamespaces: false
+          selector:
+            matchLabels:
+              kuadrant.io/apikey: "true"
+              devportal.kuadrant.io/enforcement: "true"
+              devportal.kuadrant.io/apiproduct-namespace: openbank-core
+              devportal.kuadrant.io/apiproduct: openbank-customers-api-9175
+
+        credentials:
+          authorizationHeader:
+            prefix: Bearer
+
+    response:
+      success:
+        filters:
+          identity:
+            json:
+              properties:
+                plan:
+                  expression: |
+                    auth.identity.metadata.annotations["secret.kuadrant.io/plan-id"]
+
+                subscription_id:
+                  expression: |
+                    auth.identity.metadata.labels["devportal.kuadrant.io/apikey-namespace"]
+                    + "/" +
+                    auth.identity.metadata.labels["devportal.kuadrant.io/apikey"]

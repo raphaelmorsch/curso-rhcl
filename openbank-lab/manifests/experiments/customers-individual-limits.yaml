@@ -1,0 +1,43 @@
+apiVersion: kuadrant.io/v1
+kind: RateLimitPolicy
+metadata:
+  name: customers-individual-limits
+  namespace: openbank-core
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: customers-individual
+
+  limits:
+    bronze:
+      rates:
+        - limit: 5
+          window: 1m
+      when:
+        - predicate: auth.identity.plan == "bronze"
+      counters:
+        - expression: auth.identity.subscription_id
+
+    silver:
+      rates:
+        - limit: 20
+          window: 1m
+      when:
+        - predicate: auth.identity.plan == "silver"
+      counters:
+        - expression: auth.identity.subscription_id
+
+    gold:
+      rates:
+        - limit: 100
+          window: 1m
+      when:
+        - predicate: auth.identity.plan == "gold"
+      counters:
+        - expression: auth.identity.subscription_id
+
+    global-api-protection:
+      rates:
+        - limit: 500
+          window: 1m

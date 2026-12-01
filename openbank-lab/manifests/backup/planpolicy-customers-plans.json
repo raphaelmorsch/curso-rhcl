@@ -1,0 +1,53 @@
+{
+  "apiVersion": "extensions.kuadrant.io/v1alpha1",
+  "kind": "PlanPolicy",
+  "metadata": {
+    "name": "customers-plans",
+    "namespace": "openbank-core"
+  },
+  "spec": {
+    "plans": [
+      {
+        "limits": {
+          "custom": [
+            {
+              "limit": 5,
+              "window": "1m"
+            }
+          ]
+        },
+        "predicate": "has(auth.identity) &&\nauth.identity.metadata.annotations[\"secret.kuadrant.io/plan-id\"] == \"bronze\"\n",
+        "tier": "bronze"
+      },
+      {
+        "limits": {
+          "custom": [
+            {
+              "limit": 20,
+              "window": "1m"
+            }
+          ]
+        },
+        "predicate": "has(auth.identity) &&\nauth.identity.metadata.annotations[\"secret.kuadrant.io/plan-id\"] == \"silver\"\n",
+        "tier": "silver"
+      },
+      {
+        "limits": {
+          "custom": [
+            {
+              "limit": 100,
+              "window": "1m"
+            }
+          ]
+        },
+        "predicate": "has(auth.identity) &&\nauth.identity.metadata.annotations[\"secret.kuadrant.io/plan-id\"] == \"gold\"\n",
+        "tier": "gold"
+      }
+    ],
+    "targetRef": {
+      "group": "gateway.networking.k8s.io",
+      "kind": "HTTPRoute",
+      "name": "customers"
+    }
+  }
+}
