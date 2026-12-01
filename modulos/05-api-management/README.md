@@ -225,3 +225,94 @@ Evidências: [políticas e diagnóstico](../../outputs/modulo-05-3), [aprovaçã
 Exercício final: apresente a jornada de um parceiro desde a descoberta da API até a revogação de acesso. Para cada etapa, identifique o recurso Kubernetes, a persona responsável e a evidência que comprova o resultado.
 
 [Anterior](../04-trafego/README.md) · [Voltar ao índice](../../README.md)
+
+## LAB 05.14 — Rate Limiting individual por assinatura
+
+### Objetivo
+
+Demonstrar como implementar limites de consumo individuais por API Key, utilizando credenciais administradas pelo Developer Portal do Red Hat Connectivity Link 1.5.
+
+### Contexto de negócio
+
+Em uma plataforma corporativa de API Management, cada aplicação consumidora pode precisar de uma franquia de consumo independente, mesmo quando várias aplicações pertencem ao mesmo plano de serviço.
+
+### Descobertas durante o laboratório
+
+- A PlanPolicy gera automaticamente uma RateLimitPolicy.
+- A RateLimitPolicy gerada possui uma OwnerReference para a PlanPolicy.
+- Os limites nativos da PlanPolicy são compartilhados entre consumidores do mesmo plano.
+- A classificação do plano é disponibilizada pelo Authorino através do atributo `auth.kuadrant.plan`.
+- O schema da PlanPolicy 1.5 não permite configurar contadores individuais diretamente.
+- Uma RateLimitPolicy superior com expressões CEL inválidas pode comprometer o enforcement das políticas subordinadas.
+- O estado Ready de um APIProduct não garante que suas políticas de consumo estejam operacionais.
+
+### Experimento inicial
+
+Foi utilizada uma RateLimitPolicy no Gateway com `overrides.strategy: merge`, tentando substituir os limites compartilhados por contadores individuais.
+
+O experimento apresentou os seguintes problemas:
+
+- InvalidCelExpression na política superior.
+- RateLimitPolicy subordinada com reason Overridden.
+- PlanPolicy com Accepted=False.
+
+O rollback foi realizado removendo exclusivamente a política experimental. A reconciliação automática restaurou o enforcement original, comprovado por 20 respostas HTTP 200 e 5 respostas HTTP 429 em 25 requisições.
+
+### Arquitetura alternativa
+
+Foi criada uma HTTPRoute independente, utilizando o mesmo backend da Customers API e reutilizando intencionalmente as credenciais aprovadas pelo Developer Portal.
+
+| Componente | Configuração |
+|---|---|
+| HTTPRoute | customers-individual |
+| Endpoint | /individual/customers |
+| AuthPolicy | customers-individual-auth |
+| RateLimitPolicy | customers-individual-limits |
+| Backend | customers-api:8080 |
+| Namespace | openbank-core |
+
+A AuthPolicy exporta os atributos autenticados `plan` e `subscription_id`.
+
+O identificador da assinatura é composto pelo namespace consumidor e pelo nome do recurso APIKey. A RateLimitPolicy utiliza esse identificador como contador dinâmico.
+
+### Limites configurados
+
+| Plano | Franquia individual proposta |
+|---|---:|
+| Bronze | 5 req/min |
+| Silver | 20 req/min |
+| Gold | 100 req/min |
+| Limite compartilhado da rota experimental | 500 req/min |
+
+### Evidências coletadas
+
+Data: 01/12/2026.
+
+- AuthPolicy: Accepted=True.
+- AuthPolicy: Enforced=True.
+- RateLimitPolicy: Accepted=True.
+- RateLimitPolicy: Enforced=True.
+- Validação funcional dos contadores individuais: pendente.
+
+### Considerações arquiteturais
+
+A implementação demonstra uma alternativa baseada em RateLimitPolicy personalizada. Não representa uma capacidade nativa de franquias individuais da PlanPolicy.
+
+A rota experimental não está associada ao APIProduct original, embora reutilize suas credenciais.
+
+A PlanPolicy está classificada como Technology Preview no RHCL 1.5.
+
+O laboratório deve ser utilizado para avaliar mecanismos de rate limiting e composição de identidades, sem assumir equivalência funcional completa com os Application Plans do Red Hat 3scale.
+
+### Critérios de aceite
+
+- [x] Identificar a RateLimitPolicy gerada pela PlanPolicy.
+- [x] Comprovar o compartilhamento de limites entre consumidores.
+- [x] Comprovar o isolamento entre planos.
+- [x] Investigar conflitos de políticas hierárquicas.
+- [x] Realizar rollback e recuperar o enforcement.
+- [x] Criar AuthPolicy independente.
+- [x] Criar RateLimitPolicy com contadores individuais.
+- [ ] Comprovar franquias independentes por API Key.
+- [ ] Comprovar proteção contra manipulação de identidade por headers.
+- [ ] Comprovar revogação da credencial nos dois endpoints.
