@@ -1,0 +1,24 @@
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: accounts-auth
+  namespace: openbank-core
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: accounts
+  rules:
+    authentication:
+      api-key:
+        apiKey:
+          allNamespaces: false
+          selector:
+            matchLabels:
+              kuadrant.io/apikey: "true"
+              devportal.kuadrant.io/enforcement: "true"
+              devportal.kuadrant.io/apiproduct-namespace: openbank-core
+              devportal.kuadrant.io/apiproduct: openbank-accounts
+        credentials:
+          authorizationHeader:
+            prefix: Bearer

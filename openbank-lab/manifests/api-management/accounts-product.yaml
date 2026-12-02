@@ -1,0 +1,32 @@
+apiVersion: devportal.kuadrant.io/v1alpha1
+kind: APIProduct
+metadata:
+  name: openbank-accounts
+  namespace: openbank-core
+spec:
+  displayName: OpenBank Accounts API
+  version: "1.0.0"
+
+  description: >
+    Provides access to fictional bank account
+    information for authorized internal applications.
+
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: accounts
+
+  publishStatus: Published
+  approvalMode: automatic
+
+  documentation:
+    openAPISpecURL: https://api-openbank.apps.cluster-mbh58.dyn.redhatworkshops.io/documentation/accounts/openapi.json
+
+  contact:
+    team: Core Banking Team
+
+  tags:
+    - banking
+    - accounts
+    - openbank
+    - rest

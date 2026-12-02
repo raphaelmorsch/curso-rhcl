@@ -1,0 +1,19 @@
+apiVersion: extensions.kuadrant.io/v1alpha1
+kind: PlanPolicy
+metadata:
+  name: accounts-plans
+  namespace: openbank-core
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: accounts
+  plans:
+    - tier: standard
+      predicate: |
+        has(auth.identity) &&
+        auth.identity.metadata.annotations["secret.kuadrant.io/plan-id"] == "standard"
+      limits:
+        custom:
+          - limit: 30
+            window: 1m
