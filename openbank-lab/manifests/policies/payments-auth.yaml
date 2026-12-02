@@ -1,0 +1,34 @@
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: payments-auth
+  namespace: openbank-core
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: payments
+
+  rules:
+    authorization:
+      payments-role-check:
+        patternMatching:
+          patterns:
+            - predicate:
+                has(auth.identity.realm_access) &&
+                has(auth.identity.realm_access.roles) &&
+                auth.identity.realm_access.roles.exists(
+                  role,
+                  role == "payments-writter" || role == "payments-admin"
+                )
+    authentication:
+      keycloak-jwt:
+        jwt:
+          issuerUrl: https://keycloak-rhbk.apps.cluster-mbh58.dyn.redhatworkshops.io/realms/openbank
+          issuer: https://keycloak-rhbk.apps.cluster-mbh58.dyn.redhatworkshops.io/realms/openbank
+          audiences:
+            - openbank-payments
+
+        credentials:
+          authorizationHeader:
+            prefix: Bearer

@@ -1,0 +1,14 @@
+spec:
+  rules:
+    authorization:
+      payments-role-check:
+        patternMatching:
+          patterns:
+            - predicate: |
+                has(auth.identity.realm_access) &&
+                has(auth.identity.realm_access.roles) &&
+                auth.identity.realm_access.roles.exists(
+                  role,
+                  role == "payments-writer" ||
+                  role == "payments-admin"
+                )
