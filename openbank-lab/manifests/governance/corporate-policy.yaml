@@ -1,0 +1,17 @@
+apiVersion: kuadrant.io/v1
+kind: RateLimitPolicy
+metadata:
+  name: corporate-governance
+  namespace: openbank-gateway
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: openbank-governance
+  defaults:
+    strategy: atomic
+    limits:
+      corporate-limit:
+        rates:
+          - limit: 5
+            window: 1m

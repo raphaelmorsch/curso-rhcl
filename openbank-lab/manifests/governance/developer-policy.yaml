@@ -1,0 +1,19 @@
+apiVersion: kuadrant.io/v1
+kind: RateLimitPolicy
+metadata:
+  name: legacy-developer
+  namespace: openbank-core
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: legacy-governance
+  limits:
+    corporate-limit:
+      rates:
+        - limit: 15
+          window: 1m
+    application-protection:
+      rates:
+        - limit: 100
+          window: 1m
