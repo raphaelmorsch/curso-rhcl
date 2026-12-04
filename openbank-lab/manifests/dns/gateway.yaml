@@ -1,0 +1,22 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: openbank-dns
+  namespace: openbank-gateway
+  annotations:
+    networking.istio.io/service-type: ClusterIP
+  labels:
+    kuadrant.io/gateway: "true"
+spec:
+  gatewayClassName: openshift-default
+  listeners:
+    - name: http
+      hostname: api.openbank.test
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              openbank.io/gateway-access: enabled

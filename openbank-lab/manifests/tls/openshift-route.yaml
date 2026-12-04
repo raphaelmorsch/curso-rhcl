@@ -1,0 +1,16 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: openbank-tls-public
+  namespace: openbank-gateway
+spec:
+  host: api-openbank-tls.apps.cluster-mbh58.dyn.redhatworkshops.io
+  to:
+    kind: Service
+    name: openbank-tls-openshift-default
+    weight: 100
+  port:
+    targetPort: https
+  tls:
+    termination: passthrough
+    insecureEdgeTerminationPolicy: Redirect

@@ -1,0 +1,9 @@
+apiVersion: v1
+data:
+  ZONES: b3BlbmJhbmsudGVzdA==
+kind: Secret
+metadata:
+  creationTimestamp: null
+  name: openbank-coredns-provider
+  namespace: openbank-gateway
+type: kuadrant.io/coredns
